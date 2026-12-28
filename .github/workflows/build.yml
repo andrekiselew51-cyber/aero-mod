@@ -1,5 +1,7 @@
 name: build
 on: [push, workflow_dispatch]
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -11,7 +13,6 @@ jobs:
           java-version: 25
       - run: unzip -o aero-mod-1.21.11.zip
       - run: cd aeromod && sh gradlew build --stacktrace
-      - uses: actions/upload-artifact@v4
-        with:
-          name: aero-jar
-          path: aeromod/build/libs/*.jar
+      - run: gh release create "build-${{ github.run_number }}" aeromod/build/libs/aero-1.0.0.jar --title "Aero ${{ github.run_number }}" --notes "Minecraft 1.21.11 Fabric"
+        env:
+          GH_TOKEN: ${{ github.token }}
